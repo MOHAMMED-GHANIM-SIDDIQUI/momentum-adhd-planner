@@ -51,9 +51,6 @@ momentum-adhd-planner/
 |-- streamlit_app.py
 |-- requirements.txt
 |-- run_tests.py
-|-- QA_REPORT.md
-|-- FEATURES.md
-|-- SETUP_GUIDE.md
 |
 |-- momentum_streamlit/
 |   |-- __init__.py
