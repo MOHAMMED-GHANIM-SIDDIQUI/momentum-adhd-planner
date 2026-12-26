@@ -228,7 +228,7 @@ def emergency_reset(state: AppState, date_key: str | None = None) -> list[Task]:
     for task in todays_tasks(state, date_key=date_key):
         if task.id not in protected:
             moved.append(reschedule_task(state, task.id, add_days(date_key, 1)))
-    state.time_blocks.append(TimeBlock(date=date_key, title="Emergency reset", start="14:00", end="14:15", type="reset", color="rose"))
+    state.time_blocks.append(TimeBlock(date=date_key, title="Short break", start="14:00", end="14:15", type="reset", color="rose"))
     return moved
 
 

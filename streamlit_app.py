@@ -977,34 +977,34 @@ if st.session_state.dark_mode:
 
 PAGE_COPY = {
     "Dashboard": (
-        "Daily command center",
-        "Build enough momentum for today.",
-        "A calm operating system for choosing less, starting smaller, and ending the day without shame.",
+        "Dashboard",
+        "Your plan for today",
+        "See your top three tasks, your planned time and your focus sessions in one place.",
     ),
     "Today": (
-        "One day, gently held",
-        "One realistic day at a time.",
-        "Keep the plan honest, protect your focus, and move anything extra without guilt.",
+        "Today",
+        "Today’s tasks",
+        "Plan a realistic amount for the day and move the rest to another date.",
     ),
     "Tasks": (
-        "Task sanctuary",
-        "Everything visible. Only today is active.",
-        "A quiet place for all commitments, with the daily load kept intentionally small.",
+        "Tasks",
+        "All your tasks",
+        "Add tasks here and choose which ones to work on today.",
     ),
     "Week": (
-        "Weekly rhythm",
-        "Spread the load before it becomes a pile-up.",
-        "See the week as a breathable schedule, not a wall of obligations.",
+        "Week",
+        "Your week",
+        "See what is scheduled for each day and move tasks between days.",
     ),
     "Insights": (
-        "Personal intelligence",
-        "Patterns beat willpower.",
-        "Your system learns from energy, friction, focus, and follow-through.",
+        "Insights",
+        "How your weeks are going",
+        "Charts of your completed tasks, focus time, energy and postponed work.",
     ),
     "Settings": (
-        "Nervous system controls",
-        "Make the system fit you.",
-        "Tune capacity, backup data, and keep the app gentle by default.",
+        "Settings",
+        "Preferences and backup",
+        "Set your working hours and daily limit, and export or import your data.",
     ),
 }
 
@@ -1171,11 +1171,11 @@ def empty_state(title: str, body: str) -> None:
 
 def glass_note(body: str, level: str = "calm") -> None:
     icon = {"calm": "✦", "medium": "◒", "high": "!"}.get(level, "✦")
-    title = {"calm": "Plan feels spacious", "medium": "Plan is near capacity", "high": "Today may be overloaded"}.get(level, "Guidance")
+    title = {"calm": "Your plan fits the day", "medium": "Your plan is almost full", "high": "You may have planned too much today"}.get(level, "Guidance")
     st.markdown(
         f"""
         <div class="coach-card">
-          <div class="coach-kicker">{html(icon)} OVERWHELM GUARD</div>
+          <div class="coach-kicker">{html(icon)} PLANNED TIME</div>
           <div class="coach-title">{html(title)}</div>
           <div class="coach-body">{html(body)}</div>
         </div>
@@ -1195,7 +1195,7 @@ def sidebar() -> str:
               <div class="brand-mark">M</div>
               <div>
                 <div class="brand-name">Momentum</div>
-                <div class="brand-sub">ADHD planner OS</div>
+                <div class="brand-sub">ADHD planner</div>
               </div>
             </div>
             <div class="sidebar-panel">
@@ -1343,9 +1343,9 @@ def render_task(task: Task, key_prefix: str, compact: bool = False) -> None:
 
 def task_form(form_key: str = "task_form") -> None:
     with st.form(form_key, clear_on_submit=True):
-        section_title("Add a realistic task", "Capture enough context to start, not enough to overthink.")
-        title = st.text_input("Task title", placeholder="What needs your attention?")
-        description = st.text_area("Context", placeholder="Only add detail if future you needs it.", height=92)
+        section_title("Add a task", "Only the title is required.")
+        title = st.text_input("Task title", placeholder="For example, pay the electricity bill")
+        description = st.text_area("Context", placeholder="Any details you will need later", height=92)
         c1, c2, c3 = st.columns(3)
         priority = c1.selectbox("Priority", ["low", "medium", "high", "urgent"], index=1)
         estimate = c2.number_input("Estimate minutes", min_value=1, max_value=480, value=25, step=5)
@@ -1359,8 +1359,8 @@ def task_form(form_key: str = "task_form") -> None:
         energy = c7.slider("Energy needed", 1, 5, 3)
         friction = c8.slider("Friction", 1, 5, 3)
         tags_raw = st.text_input("Tags", placeholder="admin, quick-win, deep-work")
-        top = st.checkbox("Protect as Top 3 candidate")
-        generate_steps = st.checkbox("Generate gentle micro-steps")
+        top = st.checkbox("Add to my top 3")
+        generate_steps = st.checkbox("Split it into small steps")
         submitted = st.form_submit_button("Add task", use_container_width=True)
         if submitted:
             steps: list[str] = []
@@ -1397,21 +1397,21 @@ def build_insights(tasks: list[Task]) -> list[tuple[str, str, str]]:
     )
     insights = []
     if report["planned_minutes"] > 180:
-        insights.append(("Load signal", "Today may be overloaded.", "Reduce one commitment before starting. A smaller trusted plan will feel easier to enter."))
+        insights.append(("Planned time", "You may have planned too much today.", "Try moving one task to another day before you start."))
     else:
-        insights.append(("Load signal", "Your plan is inside a humane range.", "You tend to do better when the planned load stays under about 3 hours."))
+        insights.append(("Planned time", "Your plan is a manageable size.", "The planned time is three hours or less."))
     if low_friction_done:
-        insights.append(("Activation pattern", "Low-friction wins are working.", "Your system shows momentum after quick completions. Start there when the day feels foggy."))
+        insights.append(("Getting started", "Easy tasks are helping you start.", "You have finished some easy tasks. Start with one when it is hard to begin."))
     else:
-        insights.append(("Activation pattern", "You may need a starter win.", "Choose one task under 10 minutes before opening heavier work."))
+        insights.append(("Getting started", "Start with something short.", "Choose a task that takes less than 10 minutes before a longer one."))
     if focus_minutes >= 60:
-        insights.append(("Focus pattern", "Your focus bank is building.", "Protect the next recovery break so the streak stays sustainable."))
+        insights.append(("Focus time", "You have logged at least an hour of focus.", "Take your next break before starting another session."))
     else:
-        insights.append(("Focus pattern", "A short session is enough.", "A single 10-minute reset still counts as a real focus rep."))
+        insights.append(("Focus time", "A short session is fine.", "A 10-minute session is also counted."))
     if postponed:
-        insights.append(("Friction pattern", "Repeatedly postponed tasks need translation.", "Break one postponed task into micro-steps instead of trying harder."))
+        insights.append(("Postponed tasks", "Some tasks have been postponed.", "Try splitting one of them into smaller steps."))
     elif completed:
-        insights.append(("Follow-through", "Your task system is staying light.", "Keep archiving or snoozing stale work before it becomes background noise."))
+        insights.append(("Completed tasks", "You are finishing tasks.", "Remove or reschedule old tasks you no longer need."))
     return insights[:4]
 
 
@@ -1531,7 +1531,7 @@ def focus_mode_page() -> None:
     fallback = top_three(state)[0] if top_three(state) else None
     active_task = task or fallback
     duration = min(active_task.estimated_minutes, 45) if active_task else state.preferences.focus_minutes
-    title = active_task.title if active_task else "A gentle reset"
+    title = active_task.title if active_task else "A short session"
     st.markdown(
         f"""
         <section class="focus-stage">
@@ -1544,9 +1544,9 @@ def focus_mode_page() -> None:
             </div>
           </div>
           <div style="text-align:center;max-width:720px;margin:0 auto;">
-            <div class="eyebrow">Deep focus state</div>
+            <div class="eyebrow">Focus mode</div>
             <h1 style="font-size:clamp(32px,4vw,54px);margin:0 0 12px;">{html(title)}</h1>
-            <p class="muted">One thing. One small entry point. You do not need to finish everything to create momentum.</p>
+            <p class="muted">Work on this one task until the timer ends.</p>
           </div>
         </section>
         """,
@@ -1561,7 +1561,7 @@ def focus_mode_page() -> None:
         finish_focus_session(state, task_id=active_task.id if active_task else "", duration=10, mood="calm")
         st.session_state.focus_mode = False
         persist_and_rerun(state)
-    if c3.button("Return to planner", use_container_width=True):
+    if c3.button("Back to the planner", use_container_width=True):
         st.session_state.focus_mode = False
         st.rerun()
 
@@ -1575,20 +1575,20 @@ def dashboard() -> None:
     focus_minutes = total_focus_minutes()
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        metric_card("✓", "Momentum", str(state.reward_points), "Tiny completions, focus reps, and habits.", pct(state.reward_points % 100, 100), "violet")
+        metric_card("✓", "Momentum", str(state.reward_points), "Points from tasks, focus sessions and habits.", pct(state.reward_points % 100, 100), "violet")
     with c2:
-        metric_card("◐", "Today", f"{completion}%", "Progress without pressure.", completion, "green")
+        metric_card("◐", "Today", f"{completion}%", "Tasks completed today.", completion, "green")
     with c3:
         metric_card("⌁", "Planned load", format_minutes(report["planned_minutes"]), f"Capacity is {format_minutes(report['capacity'])}.", pct(report["planned_minutes"], report["capacity"]), "blue")
     with c4:
-        metric_card("◉", "Focus bank", format_minutes(focus_minutes), f"{len(state.focus_sessions)} sessions logged.", pct(focus_minutes % 180, 180), "cyan")
+        metric_card("◉", "Focus time", format_minutes(focus_minutes), f"{len(state.focus_sessions)} sessions logged.", pct(focus_minutes % 180, 180), "cyan")
 
     st.write("")
     glass_note(report["message"], report["level"])
     st.write("")
 
     if not st.session_state.minimal_mode:
-        section_title("Insight engine", "Calm recommendations from your current patterns.", "AI-style guidance")
+        section_title("Suggestions", "Based on your tasks and focus sessions.", "Rule-based")
         insight_cols = st.columns(4)
         for col, (kicker, title, body) in zip(insight_cols, build_insights(today_tasks)):
             with col:
@@ -1597,18 +1597,18 @@ def dashboard() -> None:
     st.write("")
     col_a, col_b = st.columns([1.15, 0.85])
     with col_a:
-        section_title("Today’s protected work", "Keep this list intentionally small.", f"{len(top_three(state))}/3")
+        section_title("Your top 3", "The three tasks that matter most today.", f"{len(top_three(state))}/3")
         if top_three(state):
             for task in top_three(state):
                 render_task(task, "dash_top", compact=st.session_state.minimal_mode)
         else:
-            empty_state("Your Top 3 is open.", "Choose one gentle priority or let Smart Plan suggest it.")
+            empty_state("You have no top tasks yet.", "Choose one from your tasks, or use Smart plan.")
         action_cols = st.columns(2)
-        if action_cols[0].button("Build realistic plan", use_container_width=True):
+        if action_cols[0].button("Smart plan", use_container_width=True):
             planned = smart_plan_today(state)
             auto_plan_day(state, planned)
             persist_and_rerun(state)
-        if action_cols[1].button("Emergency reset", use_container_width=True):
+        if action_cols[1].button("Keep only my top 3", use_container_width=True):
             emergency_reset(state)
             persist_and_rerun(state)
     with col_b:
@@ -1618,7 +1618,7 @@ def dashboard() -> None:
 
     if not st.session_state.minimal_mode:
         st.write("")
-        section_title("Focus atmosphere", "A dedicated state for one next action.")
+        section_title("Focus", "Work on one task with a timer.")
         focus_panel()
 
 
@@ -1631,7 +1631,7 @@ def today_page() -> None:
         planned = smart_plan_today(state)
         auto_plan_day(state, planned)
         persist_and_rerun(state)
-    if action_cols[1].button("Emergency reset", use_container_width=True):
+    if action_cols[1].button("Keep only my top 3", use_container_width=True):
         emergency_reset(state)
         persist_and_rerun(state)
     if action_cols[2].button("10-minute reset", use_container_width=True):
@@ -1644,12 +1644,12 @@ def today_page() -> None:
 
     col_a, col_b = st.columns([1.2, 0.8])
     with col_a:
-        section_title("Today’s active plan", "Only what belongs in this day.", f"{format_minutes(report['planned_minutes'])}")
+        section_title("Planned for today", "Tasks scheduled for today.", f"{format_minutes(report['planned_minutes'])}")
         if today_tasks:
             for task in today_tasks:
                 render_task(task, "today", compact=st.session_state.minimal_mode)
         else:
-            empty_state("Your system is clear today.", "Protect the space. A quiet day is productive too.")
+            empty_state("No tasks for today.", "Add a task, or bring one forward from your list.")
     with col_b:
         glass_note(report["message"], report["level"])
         st.write("")
@@ -1666,7 +1666,7 @@ def tasks_page() -> None:
         task_form("tasks_form")
         st.markdown("</div>", unsafe_allow_html=True)
     with col_b:
-        section_title("Commitment library", "Search gently. Promote only what matters today.", f"{len(state.tasks)} tasks")
+        section_title("Task list", "Search or filter, then move a task to today.", f"{len(state.tasks)} tasks")
         search = st.text_input("Search", placeholder="Search title, tags, category", label_visibility="collapsed")
         f1, f2 = st.columns(2)
         status = f1.selectbox("Status", ["all", "backlog", "not_started", "in_progress", "rescheduled", "completed"])
@@ -1685,7 +1685,7 @@ def tasks_page() -> None:
             for task in filtered:
                 render_task(task, "tasks", compact=st.session_state.minimal_mode)
         else:
-            empty_state("Nothing is asking for attention here.", "Your filters are quiet. Broaden them only if you need to.")
+            empty_state("No tasks match.", "Try changing the filters.")
 
 
 def week_page() -> None:
@@ -1714,10 +1714,10 @@ def week_page() -> None:
                 if len(day_tasks) > 3:
                     st.caption(f"+ {len(day_tasks) - 3} more")
             else:
-                empty_state("Open space", "Leave room for life.")
+                empty_state("No tasks", "Nothing is scheduled.")
 
     st.write("")
-    section_title("Quick reschedule", "Move one commitment without reworking the whole week.")
+    section_title("Move a task", "Choose a task and a new date.")
     active = [task for task in state.tasks if task.status != "completed"]
     if active:
         c1, c2, c3 = st.columns([2, 1, 1])
@@ -1728,7 +1728,7 @@ def week_page() -> None:
             reschedule_task(state, task_map[selected].id, target.isoformat())
             persist_and_rerun(state)
     else:
-        empty_state("No active tasks to schedule.", "The week has breathing room.")
+        empty_state("No active tasks to schedule.", "Add a task first.")
 
 
 def insights_page() -> None:
@@ -1740,16 +1740,16 @@ def insights_page() -> None:
     postponed = len([task for task in state.tasks if task.postponed_count > 0 and task.status != "completed"])
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        metric_card("◇", "Completion", f"{completion}%", f"{completed} of {total} commitments closed.", completion, "green")
+        metric_card("◇", "Completion", f"{completion}%", f"{completed} of {total} tasks completed.", completion, "green")
     with c2:
         metric_card("◉", "Focus time", format_minutes(focus_minutes), f"{len(state.focus_sessions)} focus sessions.", pct(focus_minutes % 180, 180), "blue")
     with c3:
-        metric_card("↻", "Postponed", str(postponed), "Signals friction, not failure.", pct(postponed, max(1, len(state.tasks))), "amber")
+        metric_card("↻", "Postponed", str(postponed), "Tasks moved to a later date.", pct(postponed, max(1, len(state.tasks))), "amber")
     with c4:
-        metric_card("⌁", "Check-ins", str(len(state.daily_logs)), "Energy memory points.", pct(len(state.daily_logs), 14), "cyan")
+        metric_card("⌁", "Check-ins", str(len(state.daily_logs)), "Energy and mood entries.", pct(len(state.daily_logs), 14), "cyan")
 
     st.write("")
-    section_title("Personal intelligence", "Recommendations that reduce load instead of adding pressure.")
+    section_title("Insights", "Based on your tasks and focus sessions.")
     insight_cols = st.columns(4)
     for col, (kicker, title, body) in zip(insight_cols, build_insights(active_today_tasks())):
         with col:
@@ -1758,36 +1758,36 @@ def insights_page() -> None:
     st.write("")
     chart_a, chart_b = st.columns(2)
     with chart_a:
-        section_title("Focus trend", "Soft view of your recent focus rhythm.")
+        section_title("Focus trend", "Focus minutes per day.")
         st.markdown('<div class="plot-shell">', unsafe_allow_html=True)
         st.plotly_chart(focus_trend_chart(), use_container_width=True, config=plot_config())
         st.markdown("</div>", unsafe_allow_html=True)
     with chart_b:
-        section_title("Completion heatmap", "Small wins across the last three weeks.")
+        section_title("Completion heatmap", "Tasks completed in the last three weeks.")
         st.markdown('<div class="plot-shell">', unsafe_allow_html=True)
         st.plotly_chart(completion_heatmap(), use_container_width=True, config=plot_config())
         st.markdown("</div>", unsafe_allow_html=True)
 
     chart_c, chart_d = st.columns([1.2, .8])
     with chart_c:
-        section_title("Energy correlation", "Energy check-ins beside focus minutes.")
+        section_title("Energy and focus", "Your energy entries next to your focus minutes.")
         st.markdown('<div class="plot-shell">', unsafe_allow_html=True)
         st.plotly_chart(energy_focus_chart(), use_container_width=True, config=plot_config())
         st.markdown("</div>", unsafe_allow_html=True)
     with chart_d:
-        section_title("Burnout indicator", "A gentle signal from load, backlog, and postponement.")
+        section_title("Workload", "Based on planned time, open tasks and postponed tasks.")
         st.markdown('<div class="plot-shell">', unsafe_allow_html=True)
         st.plotly_chart(burnout_gauge(), use_container_width=True, config=plot_config())
         st.markdown("</div>", unsafe_allow_html=True)
 
     risky = [task for task in state.tasks if task.due_date and task.due_date < today_key() and task.status != "completed"]
     st.write("")
-    section_title("Needs a decision", "Overdue work is a decision queue, not a shame queue.")
+    section_title("Overdue tasks", "Reschedule, complete or remove these.")
     if risky:
         for task in risky:
             render_task(task, "risk", compact=True)
     else:
-        empty_state("No overdue tasks right now.", "Your system is not carrying hidden pressure here.")
+        empty_state("No overdue tasks.", "Everything is up to date.")
 
 
 def settings_page() -> None:
@@ -1795,7 +1795,7 @@ def settings_page() -> None:
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-        section_title("Planning defaults", "Tune the container before filling it.")
+        section_title("Planning defaults", "Working hours, daily limit and session length.")
         state.preferences.work_start = st.time_input(
             "Work starts",
             value=time.fromisoformat(state.preferences.work_start),
@@ -1812,7 +1812,7 @@ def settings_page() -> None:
         st.markdown("</div>", unsafe_allow_html=True)
     with c2:
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-        section_title("Backup", "Keep your personal system portable.")
+        section_title("Backup", "Save your data to a file, or load it from one.")
         st.download_button(
             "Export backup",
             data=export_state(state),
@@ -1836,7 +1836,7 @@ def focus_panel() -> None:
           <div style="max-width:760px;">
             <div class="eyebrow">Focus mode</div>
             <h2 style="font-size:34px;margin:0 0 8px;">{html(copy)}</h2>
-            <p class="muted">The only goal is to begin cleanly. Finishing is welcome, but starting is the win.</p>
+            <p class="muted">Start the timer and work on this task for the session.</p>
           </div>
         </div>
         """,
@@ -1847,13 +1847,13 @@ def focus_panel() -> None:
         st.session_state.focus_mode = True
         st.session_state.focus_task_id = candidate.id if candidate else ""
         st.rerun()
-    if c2.button("Log quick win", use_container_width=True):
+    if c2.button("Log a short task", use_container_width=True):
         finish_focus_session(state, task_id=candidate.id if candidate else "", duration=10, mood="calm")
         persist_and_rerun(state)
 
 
 def energy_widget() -> None:
-    section_title("Energy and mood", "Let the plan respond to your body.")
+    section_title("Energy and mood", "Record how you feel today.")
     log = current_log()
     if not log:
         from momentum_streamlit.services import ensure_today_log
@@ -1877,7 +1877,7 @@ def energy_widget() -> None:
 
 
 def time_blocks_widget() -> None:
-    section_title("Time blocks", "A visual container for attention.")
+    section_title("Time blocks", "Your day in blocks of time.")
     blocks = [block for block in state.time_blocks if block.date == today_key()]
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
     if blocks:
@@ -1893,19 +1893,19 @@ def time_blocks_widget() -> None:
                 unsafe_allow_html=True,
             )
     else:
-        empty_state("No blocks yet.", "Smart Plan can turn your Top 3 into a gentle schedule.")
+        empty_state("No blocks yet.", "Smart plan can schedule your top 3.")
     st.markdown("</div>", unsafe_allow_html=True)
 
 
 def brain_dump_widget() -> None:
-    section_title("Mental inbox", "Capture thoughts before they steal focus.")
+    section_title("Quick notes", "Write something down now and deal with it later.")
     st.markdown('<div class="mental-inbox">', unsafe_allow_html=True)
-    text = st.text_input("Quick capture", placeholder="Drop the thought here", label_visibility="collapsed")
+    text = st.text_input("Quick capture", placeholder="Write a note", label_visibility="collapsed")
     c1, c2 = st.columns([1, 1])
     if c1.button("Capture", use_container_width=True):
         add_brain_dump(state, text)
         persist_and_rerun(state)
-    if c2.button("Capture as task", use_container_width=True):
+    if c2.button("Save as task", use_container_width=True):
         item = add_brain_dump(state, text)
         convert_brain_dump_to_task(state, item.id)
         persist_and_rerun(state)
@@ -1924,12 +1924,12 @@ def brain_dump_widget() -> None:
                 item.processed_at = today_key()
                 persist_and_rerun(state)
     else:
-        empty_state("Mental inbox is clear.", "Your attention has one less thing to hold.")
+        empty_state("No notes yet.", "Notes you add will appear here.")
     st.markdown("</div>", unsafe_allow_html=True)
 
 
 def habits_widget() -> None:
-    section_title("Tiny habits", "Consistency without performance pressure.")
+    section_title("Habits", "Tick the habits you did today.")
     today = today_key()
     for habit in state.habits:
         value = today in habit.completions

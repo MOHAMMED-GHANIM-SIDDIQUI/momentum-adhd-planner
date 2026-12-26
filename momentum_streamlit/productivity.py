@@ -95,9 +95,9 @@ def overload_report(tasks: list[Task], preferences: Preferences, log: DailyLog |
     ratio = planned_minutes / capacity if capacity else 0
     level = "high" if ratio >= 1.35 else "medium" if ratio >= 1 else "calm"
     message = {
-        "high": "This plan is too heavy for a real human day. Move tasks and protect the Top 3.",
-        "medium": "This is close to capacity. Keep breaks visible and make one task optional.",
-        "calm": "This plan has breathing room. Nice conditions for steady momentum.",
+        "high": "This is more than you can fit into the day. Keep your top 3 and move the rest.",
+        "medium": "This almost fills the day. Leave time for breaks.",
+        "calm": "There is free time left in the day.",
     }[level]
     return {
         "active_tasks": len(active),
@@ -116,21 +116,21 @@ def coach_suggestions(tasks: list[Task], preferences: Preferences, log: DailyLog
     hard = next((task for task in active if task.friction >= 4), None)
     report = overload_report(active, preferences, log)
     first = (
-        "Reduce the day before starting. A lighter plan usually gets more done."
+        "Move a task to another day before you start."
         if report["level"] == "high"
-        else "Keep the next action visible and avoid opening the whole backlog."
+        else "Work on the next task before looking at the full list."
     )
     second = (
         f"{len(overdue)} overdue item{'s' if len(overdue) != 1 else ''} need a decision."
         if overdue
-        else "No overdue pressure detected."
+        else "No overdue tasks."
     )
     if repeated:
         third = f"Break down '{repeated[0].title}' because it has been postponed repeatedly."
     elif hard:
         third = f"Start small with '{hard.title}' to lower activation energy."
     else:
-        third = "Pick one tiny task that takes less than 5 minutes."
+        third = "Pick a task that takes less than 5 minutes."
     return [first, second, third]
 
 
